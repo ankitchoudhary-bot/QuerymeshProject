@@ -25,6 +25,7 @@ def _ok(request: httpx.Request) -> httpx.Response:
     assert request.headers["authorization"] == "Bearer k"
     assert request.url.path == "/v1/chat/completions"
     assert body["messages"][0]["content"] == "hi"
+    assert body["max_tokens"] == 2048  # a cap is always sent
     return httpx.Response(200, json={
         "model": "test-model",
         "choices": [{"message": {"content": "hello"}, "finish_reason": "stop"}],

@@ -39,7 +39,7 @@ def get_llm(settings: Settings | None = None) -> LLM:
         if not settings.llm_model:
             raise LLMConfigurationError("LLM_MODEL must be set when LLM_PROVIDER=ollama")
         return OllamaLLM(model=settings.llm_model)
-    
+
     if provider == "openai_compatible":
         # Hosted chat-completions API (OpenRouter, OpenAI, Groq, Together, vLLM,
         # Ollama's /v1 ...) -- the option to use when deployed (no local Ollama).
@@ -61,6 +61,7 @@ def get_llm(settings: Settings | None = None) -> LLM:
             api_key=settings.llm_api_key,
             base_url=settings.llm_base_url,
             temperature=settings.llm_temperature,
+            max_tokens=settings.llm_max_tokens,
         )
 
     # Unreachable given the membership check above, but keeps type-checkers happy.

@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     llm_temperature: float = Field(default=0.0, alias="LLM_TEMPERATURE")
     llm_api_key: str | None = Field(default=None, alias="LLM_API_KEY")
     llm_base_url: str | None = Field(default=None, alias="LLM_BASE_URL")
+    llm_max_tokens: int = Field(default=2048, alias="LLM_MAX_TOKENS")
 
     # --- OpenSearch (wired up starting Phase 5) -------------------------
     opensearch_url: str | None = Field(default=None, alias="OPENSEARCH_URL")

@@ -37,6 +37,7 @@ class OpenAICompatibleLLM:
         api_key: str,
         base_url: str,
         temperature: float = 0.0,
+        max_tokens: int = 2048,
         timeout: float = _TIMEOUT_SECONDS,
         transport: httpx.BaseTransport | None = None,  # injectable for tests
     ) -> None:
@@ -49,6 +50,7 @@ class OpenAICompatibleLLM:
         self.model = model
         self.base_url = base_url.rstrip("/")
         self.temperature = temperature
+        self.max_tokens = max_tokens
         self._timeout = timeout
         self._transport = transport
         self._headers = {
@@ -62,6 +64,9 @@ class OpenAICompatibleLLM:
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": self.temperature,
+            # Always send a cap: without it some providers (OpenRouter) assume the
+            # model maximum and reject requests your credit balance cannot cover.
+            "max_tokens": self.max_tokens,
             "stream": stream,
         }
 

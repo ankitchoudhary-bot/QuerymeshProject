@@ -45,7 +45,7 @@ def main():
     info = src.indices.get(index=a.index)[a.index]
     settings = info.get("settings", {}).get("index", {})
     keep = {k: v for k, v in settings.items()
-            if k in ("number_of_shards", "number_of_replicas", "knn", "knn.algo_param.ef_search")}
+            if k in ("analysis", "number_of_shards", "knn", "knn.algo_param.ef_search")}
     keep["number_of_replicas"] = 0  # single node
     if dst.indices.exists(index=a.index):
         raise SystemExit(f"{a.index} already exists on destination; delete it first.")

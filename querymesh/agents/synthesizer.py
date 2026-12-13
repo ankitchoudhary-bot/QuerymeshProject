@@ -14,24 +14,6 @@ from querymesh.errors import AgentError
 from querymesh.llm.base import LLM, LLMChunk
 from querymesh.retrieval.models import RetrievedDocument
 
-# _PROMPT_TEMPLATE = """You are a research assistant answering a question using \
-# only the evidence below.
-
-# Rules:
-#   - Do not invent facts.
-#   - Do not cite papers that are not in the evidence.
-#   - Distinguish evidence from inference.
-#   - Say explicitly if the evidence is insufficient to answer.
-#   - Prefer primary research papers.
-
-# Question: {query}
-
-# Evidence:
-# {evidence}
-
-# Write a grounded answer.
-# """
-
 _PROMPT_TEMPLATE = """You are a research assistant answering a question using
 only the evidence below.
 

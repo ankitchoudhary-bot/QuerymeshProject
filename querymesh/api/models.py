@@ -21,10 +21,13 @@ class QueryRequest(BaseModel):
 
 
 class CitationResponse(BaseModel):
+    citation_id: int
     arxiv_id: str
     title: str
     chunk_id: str
-    claim: str
+    page: int | None = None
+    chunk_type: str | None = None
+    
 
 
 class QueryResponse(BaseModel):

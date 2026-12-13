@@ -1,67 +1,3 @@
-# """Citation / Verification agent.
-
-# Responsibilities: verify claims against retrieved evidence, ensure
-# citations exist, and never allow an invented citation ID to slip through
-# — every `Citation.chunk_id` this agent produces is checked against the
-# evidence it was given.
-# """
-
-# from __future__ import annotations
-
-# from querymesh.agents.models import Citation
-# from querymesh.observability.logging import get_logger
-# from querymesh.retrieval.models import RetrievedDocument
-
-# logger = get_logger(__name__)
-
-
-# class CitationAgent:
-#     """Builds citations strictly from the evidence actually retrieved.
-
-#     This first implementation is deliberately simple: it produces one citation per evidence
-#     chunk actually used, rather than trying to map individual sentences of
-#     the answer to individual chunks via an LLM call. That finer-grained
-#     mapping is a natural target for a later optimization pass.
-#     """
-
-#     def build_citations(self, answer: str, evidence: list[RetrievedDocument]) -> list[Citation]:
-        
-#         citations: list[Citation] = []
-#         for doc in evidence:
-#             chunk_id = doc.chunk_id
-#             if not chunk_id:
-#                 continue
-#             source = doc.document
-#             citations.append(
-#                 Citation(
-#                     arxiv_id=source.get("arxiv_id", "unknown"),
-#                     title=source.get("title", "unknown title"),
-#                     chunk_id=chunk_id,
-#                     claim=answer,
-#                 )
-#             )
-#         return citations
-
-#     def verify_citations(self, citations: list[Citation], evidence: list[RetrievedDocument]) -> list[Citation]:
-#         """Drop any citation whose chunk_id isn't among the given evidence
-#         — the guard against inventing citation IDs.
-#         """
-#         valid_ids = {doc.chunk_id for doc in evidence if doc.chunk_id}
-#         verified = [c for c in citations if c.chunk_id in valid_ids]
-
-#         dropped = len(citations) - len(verified)
-#         if dropped:
-#             logger.warning("Dropped %d citation(s) not backed by retrieved evidence", dropped)
-
-#         return verified
-
-
-
-
-
-
-
-
 """Citation / Verification agent.
 
 Responsibilities: verify claims against retrieved evidence, ensure
@@ -90,24 +26,6 @@ from querymesh.text_utils import split_sentences, _split_claim_units
 
 logger = get_logger(__name__)
 
-# _MAPPING_PROMPT_TEMPLATE = """You are mapping sentences in a generated answer to the \
-# specific evidence chunks that support each sentence's factual claims.
-
-# {query_line}
-# Evidence chunks:
-# {evidence_block}
-
-# Sentences in the answer (numbered from 0):
-# {numbered_sentences}
-
-# For each sentence, list the chunk_id(s) (exact IDs from the evidence above) \
-# that support its factual claim. A sentence with no factual claim needing \
-# support (e.g. "In summary," or a transition) should map to an empty list. \
-# Never invent a chunk_id that isn't listed above.
-
-# Respond with JSON only, one entry per sentence in order:
-# {{"mappings": [{{"sentence_index": 0, "chunk_ids": ["..."]}}, ...]}}
-# """
 _MAPPING_PROMPT_TEMPLATE = """You are mapping sentences in a generated answer
 to the specific evidence chunks that directly support each sentence.
 
@@ -204,7 +122,11 @@ class CitationAgent:
                 "falling back to one citation per evidence chunk.",
                 exc,
             )
-            return self._fallback_citations(evidence)
+            return CitationResult(
+               answer=answer,
+               citations=self._fallback_citations(evidence),
+            )
+            # return self._fallback_citations(evidence)
 
         citations: list[Citation] = []
         citation_by_chunk: dict[str, Citation] = {}

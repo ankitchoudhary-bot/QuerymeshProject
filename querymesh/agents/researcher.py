@@ -25,23 +25,6 @@ _PROMPT_TEMPLATE = """You are a research planning assistant for scientific paper
 
         User question: {query}
         """
-
-
-# _REWRITE_PROMPT_TEMPLATE = """You are a research planning assistant for scientific papers on arXiv.
-
-        # A previous search did not find sufficient evidence to answer the user's \
-        # question. Propose 1-3 DIFFERENT search queries — broader, more specific, \
-        # or using different terminology than before — to find better evidence.
-
-        # Respond with JSON only:
-        # - "search_queries": a list of 1-3 new search queries
-        # - "reasoning": a short explanation of what you changed and why
-
-        # User question: {query}
-
-        # Previous search queries that did not find enough evidence:
-        # {previous_queries}
-        # """
         
 _REWRITE_PROMPT_TEMPLATE = """You are a research planning assistant for scientific papers on arXiv.
 

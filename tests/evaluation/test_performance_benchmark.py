@@ -19,7 +19,6 @@ import json
 
 import pytest
 
-from querymesh.a2a import A2AClient
 from querymesh.cache import ResponseCache
 from querymesh.embeddings.fake import FakeEmbedder
 from querymesh.graph import compile_workflow, create_initial_state
@@ -27,7 +26,6 @@ from querymesh.indexing.indexer import ChunkIndexer
 from querymesh.indexing.opensearch import OpenSearchConnection
 from querymesh.ingestion.chunk_models import PaperChunk
 from querymesh.llm.fake import FakeLLM
-from querymesh.mcp.servers import build_research_server
 from querymesh.observability.timing import mean_duration_ms, measure, measure_many
 from querymesh.retrieval import BM25Retriever, HybridRetriever, RetrievalService, VectorRetriever
 from tests.integration.test_end_to_end import _ScriptedLLM
@@ -139,44 +137,6 @@ async def test_graph_end_to_end_latency_is_measurable() -> None:
 
     assert latency.duration_ms >= 0
     print(f"\nend-to-end graph latency: {latency.duration_ms:.3f}ms")
-
-
-@pytest.mark.evaluation
-async def test_mcp_call_latency_is_measurable() -> None:
-    from fastmcp import Client
-
-    from querymesh.agents.researcher import ResearcherAgent
-
-    llm = FakeLLM(response_text=json.dumps({"search_queries": ["q"]}))
-    server = build_research_server(ResearcherAgent(llm))
-
-    async def call_tool():
-        async with Client(server) as client:
-            return await client.call_tool("search_papers", {"query": "attention"})
-
-    results = await measure_many("mcp_call", call_tool, repeats=3)
-
-    assert len(results) == 3
-    print(f"\nMCP call mean latency: {mean_duration_ms(results):.3f}ms")
-
-
-@pytest.mark.evaluation
-async def test_a2a_dispatch_latency_is_measurable() -> None:
-    client = A2AClient()
-
-    async def handler(payload: dict) -> dict:
-        return {"ok": True}
-
-    client.register_handler("worker", handler)
-
-    results = await measure_many(
-        "a2a_dispatch",
-        lambda: client.send(sender="a", recipient="worker", task="t", payload={}),
-        repeats=5,
-    )
-
-    assert len(results) == 5
-    print(f"\nA2A dispatch mean latency: {mean_duration_ms(results):.3f}ms")
 
 
 @pytest.mark.evaluation

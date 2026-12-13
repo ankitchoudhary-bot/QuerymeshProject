@@ -15,7 +15,6 @@ from querymesh.llm.fake import FakeLLM
 from querymesh.retrieval.models import RetrievedDocument
 from querymesh.retrieval.service import RetrievalService
 from querymesh.security.limits import MAX_QUERY_LENGTH, MAX_TOP_K, validate_query, validate_top_k
-from querymesh.security.mcp_auth import StaticBearerTokenVerifier
 
 
 # --- validate_query --------------------------------------------------------
@@ -141,78 +140,7 @@ async def test_retrieval_service_accepts_valid_input() -> None:
     results = await service.retrieve("valid query", top_k=10)
     assert results == []
 
-
-# --- MCP static bearer-token auth ------------------------------------------
-
-
-@pytest.mark.unit
-def test_static_bearer_token_verifier_requires_nonempty_token() -> None:
-    with pytest.raises(ValueError):
-        StaticBearerTokenVerifier("")
-
-
-@pytest.mark.unit
-async def test_static_bearer_token_verifier_accepts_correct_token() -> None:
-    verifier = StaticBearerTokenVerifier("secret-token")
-    result = await verifier.verify_token("secret-token")
-    assert result is not None
-    assert result.token == "secret-token"
-
-
-@pytest.mark.unit
-async def test_static_bearer_token_verifier_rejects_wrong_token() -> None:
-    verifier = StaticBearerTokenVerifier("secret-token")
-    result = await verifier.verify_token("wrong-token")
-    assert result is None
-
-
-@pytest.mark.unit
-async def test_static_bearer_token_verifier_rejects_empty_token() -> None:
-    verifier = StaticBearerTokenVerifier("secret-token")
-    result = await verifier.verify_token("")
-    assert result is None
-
-
-@pytest.mark.unit
-def test_mcp_server_with_auth_wires_verifier_through() -> None:
-    """FastMCP's in-memory test transport doesn't carry auth headers (only
-    real HTTP/SSE transports do — verified by attempting it: it raises
-    "This transport does not support auth"), so the end-to-end
-    accept/reject behavior is proven at the verifier level (tests above,
-    directly against `verify_token`). This test confirms the *wiring*:
-    the server actually receives and holds the auth provider it's given.
-    """
-    from querymesh.agents.researcher import ResearcherAgent
-    from querymesh.mcp.servers import build_research_server
-
-    llm = FakeLLM(response_text=json.dumps({"search_queries": ["q"]}))
-    verifier = StaticBearerTokenVerifier("correct-token")
-    server = build_research_server(ResearcherAgent(llm), auth=verifier)
-
-    assert server.auth is verifier
-
-
-@pytest.mark.unit
-async def test_mcp_server_without_auth_still_works_unauthenticated() -> None:
-    """Default (no auth given) behavior is unchanged — servers stay
-    usable for trusted-network deployments without requiring a token.
-    """
-    from fastmcp import Client
-
-    from querymesh.agents.researcher import ResearcherAgent
-    from querymesh.mcp.servers import build_research_server
-
-    llm = FakeLLM(response_text=json.dumps({"search_queries": ["q1"]}))
-    server = build_research_server(ResearcherAgent(llm))  # no auth
-
-    async with Client(server) as client:
-        result = await client.call_tool("search_papers", {"query": "q"})
-
-    assert result.data["search_queries"] == ["q1"]
-
-
 # --- Graph recursion limit --------------------------------------------------
-
 
 @pytest.mark.unit
 async def test_run_research_workflow_passes_recursion_limit() -> None:

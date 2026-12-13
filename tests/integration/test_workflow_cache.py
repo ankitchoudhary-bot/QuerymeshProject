@@ -301,7 +301,8 @@ async def test_cache_get_failure_degrades_to_running_the_real_graph() -> None:
 
     result = await run_research_workflow(compiled, create_initial_state(query, max_retries=1), cache=cache)
 
-    assert result["answer"] == "An answer despite a broken cache."
+    # assert result["answer"] == "An answer despite a broken cache."
+    assert result["answer"] == "An answer despite a broken cache. [1]"
     assert llm.call_count > 0
     assert result["metadata"].get("cache_hit") is not True
 
@@ -318,7 +319,8 @@ async def test_cache_set_failure_does_not_fail_an_otherwise_successful_request()
 
     result = await run_research_workflow(compiled, create_initial_state(query, max_retries=1), cache=cache)
 
-    assert result["answer"] == "An answer that fails to cache."
+    # assert result["answer"] == "An answer that fails to cache."
+    assert result["answer"] == "An answer that fails to cache. [1]"
 
 
 @pytest.mark.integration
@@ -337,7 +339,8 @@ async def test_streaming_cache_get_failure_degrades_to_running_the_real_graph() 
 
     assert events[0]["type"] == WORKFLOW_STARTED
     assert events[-1]["type"] == WORKFLOW_COMPLETED
-    assert events[-1]["data"]["answer"] == "An answer despite a broken cache."
+    # assert events[-1]["data"]["answer"] == "An answer despite a broken cache."
+    assert events[-1]["data"]["answer"] == "An answer despite a broken cache. [1]"
     assert events[-1]["data"]["cache_hit"] is False
     assert len(events) > 2  # a real graph run happened, not a (broken) short-circuit
     assert llm.call_count > 0
@@ -358,4 +361,5 @@ async def test_streaming_cache_set_failure_does_not_crash_the_stream() -> None:
     ]
 
     assert events[-1]["type"] == WORKFLOW_COMPLETED
-    assert events[-1]["data"]["answer"] == "An answer that fails to cache."
+    # assert events[-1]["data"]["answer"] == "An answer that fails to cache."
+    assert events[-1]["data"]["answer"] == "An answer that fails to cache. [1]"

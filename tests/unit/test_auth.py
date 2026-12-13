@@ -56,6 +56,7 @@ def test_issue_dev_token_requires_secret_key() -> None:
 @pytest.mark.unit
 def test_issue_dev_token_produces_decodable_token() -> None:
     settings = _settings()
+    # settings = _settings(JWT_ISSUER="my-issuer", JWT_AUDIENCE="my-audience")
     token = issue_dev_token("user-1", scopes=["query:submit"], settings=settings)
 
     validator = JWTValidator(settings)
@@ -214,7 +215,8 @@ def test_decode_reads_space_separated_scope_string() -> None:
     """Some IdPs (OAuth2-style) use a single space-separated `scope`
     string claim rather than a `scopes` list — support both shapes.
     """
-    settings = _settings()
+    # settings = _settings()
+    settings = _settings(JWT_ISSUER="my-issuer", JWT_AUDIENCE="my-audience")
     now = int(time.time())
     token = pyjwt.encode(
         {"sub": "ivan", "exp": now + 3600, "iss": settings.jwt_issuer,

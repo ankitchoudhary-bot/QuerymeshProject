@@ -1,0 +1,19 @@
+# Automatic HTTPS (Let's Encrypt). DOMAIN can be your own domain or
+# <elastic-ip>.sslip.io (no purchase needed).
+{$DOMAIN} {
+	encode gzip
+
+	# REST + SSE API (JWT-protected inside the app)
+	handle /api/* {
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
+	}
+
+	# Gradio demo UI
+	handle {
+		reverse_proxy ui:7860 {
+			flush_interval -1
+		}
+	}
+}

@@ -34,7 +34,9 @@ def _evidence(chunk_id: str, arxiv_id: str = "p1", text: str = "some evidence te
 
 
 def _citation(chunk_id: str, arxiv_id: str = "p1") -> Citation:
-    return Citation(arxiv_id=arxiv_id, title="T", chunk_id=chunk_id, claim="the answer")
+    # return Citation(arxiv_id=arxiv_id, title="T", chunk_id=chunk_id, claim="the answer")
+    return Citation(citation_id=1, arxiv_id=arxiv_id, title="T", chunk_id=chunk_id)
+ 
 
 
 # --- citation_correctness --------------------------------------------------

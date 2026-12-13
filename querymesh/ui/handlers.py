@@ -237,7 +237,11 @@ async def run_query_streaming(compiled: CompiledStateGraph, query: str, max_retr
     
     initial_state = create_initial_state(query, max_retries=max_retries, )
     tracer=get_tracer()
-    cache = get_response_cache(tracer=tracer)
+    try:
+        cache = get_response_cache(tracer=tracer)
+    except Exception:  # noqa: BLE001 - cache is optional; the UI must work without Redis
+        cache = None
+    # cache = get_response_cache(tracer=tracer)
     answer_so_far = ""
     citations_so_far: list[dict] = []
     citations_html = "<p>No citations yet.</p>"

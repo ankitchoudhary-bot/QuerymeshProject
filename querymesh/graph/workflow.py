@@ -38,7 +38,6 @@ from typing import Any
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
-from querymesh.a2a.client import A2AClient
 from querymesh.agents.citation import CitationAgent
 from querymesh.agents.models import Citation
 from querymesh.agents.grader import GraderAgent
@@ -96,7 +95,6 @@ def compile_workflow(
     grading_llm: LLM | None = None,
     citation_llm: LLM | None = None,
     tracer: Tracer | None = None,
-    a2a_client: A2AClient | None = None,
 ) -> CompiledStateGraph:
     """Build agent instances and compile the full research graph.
     
@@ -126,7 +124,6 @@ def compile_workflow(
         synthesizer=SynthesizerAgent(llm),
         citation=CitationAgent(citation_llm or llm),
         tracer=tracer or NoOpTracer(),
-        a2a_client=a2a_client
     )
     return build_workflow(nodes).compile()
 

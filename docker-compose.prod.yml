@@ -1,0 +1,109 @@
+# QueryMesh -- single-host production stack (EC2).
+# Only Caddy publishes ports (80/443). OpenSearch, Redis, the UI and the API
+# live on the private compose network. OpenSearch runs with its security
+# plugin disabled, which is only acceptable because it is NOT reachable
+# from outside this network.
+#
+#   cp .env.example .env   # fill in secrets
+#   docker compose -f docker-compose.prod.yml up -d --build
+
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    environment:
+      - discovery.type=single-node
+      - plugins.security.disabled=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
+    ports:
+      - "127.0.0.1:9200:9200"   # loopback only: lets you SSH-tunnel in to copy the index
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: querymesh:prod
+    env_file: .env
+    environment:
+      - QM_ENV=production
+      - OPENSEARCH_URL=http://opensearch:9200
+      - REDIS_URL=redis://redis:6379/0
+      - GRADIO_SERVER_NAME=0.0.0.0
+      - UI_CONCURRENCY_LIMIT=2
+      - UI_QUEUE_MAX_SIZE=10
+    volumes:
+      - ./data/images:/app/data/images:ro   # figures/tables shown in the UI
+    depends_on:
+      opensearch: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+  api:
+    image: querymesh:prod
+    command: ["python", "-m", "querymesh.api.app"]
+    env_file: .env
+    environment:
+      - QM_ENV=production
+      - OPENSEARCH_URL=http://opensearch:9200
+      - REDIS_URL=redis://redis:6379/0
+      - API_QUERY_TIMEOUT_SECONDS=90
+    depends_on:
+      ui: {condition: service_started}
+      opensearch: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/ready', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN:?set DOMAIN in .env, e.g. 13.233.1.2.sslip.io}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - ui
+      - api
+    restart: unless-stopped
+
+volumes:
+  opensearch-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

@@ -50,8 +50,9 @@ def build_client(settings: Settings | None = None):
     http_auth = None
     if settings.opensearch_username and settings.opensearch_password:
         http_auth = (settings.opensearch_username, settings.opensearch_password)
-
-    return AsyncOpenSearch(hosts=[settings.opensearch_url], http_auth=http_auth,  use_ssl=True, verify_certs=False, )
+        
+    use_ssl = settings.opensearch_url.lower().startswith("https://")
+    return AsyncOpenSearch(hosts=[settings.opensearch_url], http_auth=http_auth,  use_ssl=use_ssl, verify_certs=False, )
 
 
 class OpenSearchConnection:

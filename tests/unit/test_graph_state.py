@@ -67,7 +67,8 @@ def test_to_serializable_dict_is_json_dumpable() -> None:
             grade=DocumentGradeResult(relevant=True, score=0.9, reason="good"),
         )
     ]
-    state["citations"] = [Citation(arxiv_id="p1", title="T", chunk_id="a:chunk:0000", claim="claim")]
+    # state["citations"] = [Citation(arxiv_id="p1", title="T", chunk_id="a:chunk:0000", claim="claim")]
+    state["citations"] = [Citation(citation_id=1, arxiv_id="p1", title="T", chunk_id="a:chunk:0000")]
     state["answer"] = "the answer"
     state["errors"] = ["one warning"]
 

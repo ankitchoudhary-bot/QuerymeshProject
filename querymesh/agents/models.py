@@ -36,18 +36,6 @@ class SynthesisResult(BaseModel):
 
     answer: str
     evidence_sufficient: bool = True
-
-
-# class Citation(BaseModel):
-#     """A single citation grounding a claim in retrieved evidence."""
-
-#     arxiv_id: str
-#     title: str
-#     chunk_id: str
-#     claim: str
-
-
-
 class Citation(BaseModel):
     """A source reference grounding part of the generated answer."""
 

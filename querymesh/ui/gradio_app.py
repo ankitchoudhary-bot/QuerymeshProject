@@ -92,7 +92,18 @@ def main() -> None:  # pragma: no cover - manual entrypoint, not unit tested
 
     compiled = compile_workflow(llm=llm, retrieval_service=retrieval_service)
     app = build_app(compiled)
-    app.launch()
+    import os
+
+    # Bound the number of concurrent / waiting requests so a public demo cannot
+    # run up the LLM bill or exhaust the host (tunable via env).
+    app.queue(
+        default_concurrency_limit=int(os.getenv("UI_CONCURRENCY_LIMIT", "2")),
+        max_size=int(os.getenv("UI_QUEUE_MAX_SIZE", "10")),
+    )
+    app.launch(
+        server_name=os.getenv("GRADIO_SERVER_NAME", "127.0.0.1"),
+        server_port=int(os.getenv("GRADIO_SERVER_PORT", "7860")),
+    )
 
 
 if __name__ == "__main__":  # pragma: no cover

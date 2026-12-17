@@ -80,11 +80,16 @@ class JinaEmbedder:
                 break
             except httpx.HTTPError as exc:
                 last_exc = exc
+                # Jina explains 4xx rejections (bad model/task, empty input...)
+                # in the response body; surface it instead of a bare "422".
+                if isinstance(exc, httpx.HTTPStatusError):
+                    detail = exc.response.text[:300].replace("\n", " ")
+                    last_exc = EmbeddingError(f"{exc} | Jina said: {detail}")
                 logger.warning(
                     "Jina embeddings request failed (attempt %d/%d): %s",
                     attempt + 1,
                     self.max_retries + 1,
-                    exc,
+                    last_exc,
                 )
                 if attempt < self.max_retries:
                     await asyncio.sleep(_RETRY_BASE_DELAY_SECONDS * (2**attempt))

@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     llm_api_key: str | None = Field(default=None, alias="LLM_API_KEY")
     llm_base_url: str | None = Field(default=None, alias="LLM_BASE_URL")
     llm_max_tokens: int = Field(default=2048, alias="LLM_MAX_TOKENS")
+    llm_max_retries: int = Field(default=3, alias="LLM_MAX_RETRIES")
 
     # --- OpenSearch (wired up starting Phase 5) -------------------------
     opensearch_url: str | None = Field(default=None, alias="OPENSEARCH_URL")

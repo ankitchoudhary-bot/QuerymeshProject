@@ -39,3 +39,4 @@ data/docling_debug/
 venv-packages.txt
 /api.py
 run.py
+data/parsed_cache/

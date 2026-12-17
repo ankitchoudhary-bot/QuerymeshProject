@@ -102,3 +102,11 @@ def test_export_then_import_round_trip(tmp_path, monkeypatch) -> None:
     assert created["number_of_replicas"] == 0         # single node
     assert "uuid" not in created                      # runtime-only settings dropped
     assert _FakeOpenSearch.store["docs"]["c7"]["embedding"] == [0.1, 0.2]
+
+
+@pytest.mark.unit
+def test_reindex_discovers_ids_from_pdf_names(tmp_path) -> None:
+    mod = _load("reindex_pdfs")
+    for name in ("2012.10055v2.pdf", "1904.07904v1.pdf", "notes.txt"):
+        (tmp_path / name).write_bytes(b"x")
+    assert mod.discover_ids(str(tmp_path)) == ["1904.07904v1", "2012.10055v2"]
